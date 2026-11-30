@@ -1,7 +1,7 @@
 
 <div align="center">
 
-<img src="./public/logo/logo.png" alt="សម្គាល់អក្សរខ្មែរ" width="90" />
+<img src="./public/logo/logo.png" alt="សម្គាល់អក្សរខ្មែរ" width="250" />
 
 # សម្គាល់អក្សរខ្មែរ
 
@@ -146,17 +146,126 @@ npm run dev
 
 ```text
 samkeal-aksaaro-khmer/
+│
 ├── public/
-│   └── favicon.svg
+│   ├── favicon.ico
+│   └── images/
+│
+├── resources/
+│   └── css/
+│       ├── app.css
+│       ├── base/
+│       │   ├── reset.css
+│       │   ├── variables.css
+│       │   ├── typography.css
+│       │   └── fonts.css
+│       │
+│       ├── components/
+│       │   ├── buttons.css
+│       │   ├── inputs.css
+│       │   ├── forms.css
+│       │   ├── tables.css
+│       │   ├── modals.css
+│       │   └── dropdowns.css
+│       │
+│       ├── layouts/
+│       │   ├── header.css
+│       │   ├── sidebar.css
+│       │   └── authentication.css
+│       │
+│       ├── pages/
+│       │   ├── dashboard.css
+│       │   ├── login.css
+│       │   ├── register.css
+│       │   └── errors/
+│       │       ├── 404.css
+│       │       └── 403.css
+│       │
+│       ├── themes/
+│       │   ├── light.css
+│       │   └── dark.css
+│       │
+│       └── utilities/
+│           ├── animations.css
+│           ├── responsive.css
+│           └── helpers.css
+│
 ├── src/
 │   ├── assets/
+│   │   ├── images/
+│   │   └── fonts/
+│   │
 │   ├── components/
+│   │   ├── ui/
+│   │   │   ├── Button.tsx
+│   │   │   ├── Input.tsx
+│   │   │   ├── Modal.tsx
+│   │   │   ├── Dropdown.tsx
+│   │   │   └── DataTable.tsx
+│   │   │
+│   │   ├── common/
+│   │   │   ├── Logo.tsx
+│   │   │   ├── Loading.tsx
+│   │   │   └── LanguageSelect.tsx
+│   │   │
+│   │   └── forms/
+│   │       ├── FormInput.tsx
+│   │       └── FormSelect.tsx
+│   │
+│   ├── hooks/
+│   │   ├── useAuth.ts
+│   │   ├── useLang.ts
+│   │   ├── useT.ts
+│   │   └── useDebounce.ts
+│   │
+│   ├── layouts/
+│   │   ├── AuthLayout.tsx
+│   │   └── MainLayout.tsx
+│   │
+│   ├── pages/
+│   │   ├── auth/
+│   │   │   ├── Login.tsx
+│   │   │   ├── Register.tsx
+│   │   │   └── ForgotPassword.tsx
+│   │   │
+│   │   ├── dashboard/
+│   │   │   └── Dashboard.tsx
+│   │   │
+│   │   └── errors/
+│   │       ├── NotFound.tsx
+│   │       └── Forbidden.tsx
+│   │
+│   ├── routes/
+│   │   └── AppRoutes.tsx
+│   │
+│   ├── services/
+│   │   ├── api.ts
+│   │   └── auth.service.ts
+│   │
+│   ├── types/
+│   │   ├── auth.ts
+│   │   ├── user.ts
+│   │   └── common.ts
+│   │
+│   ├── locales/
+│   │   ├── en.json
+│   │   └── km.json
+│   │
+│   ├── utils/
+│   │   ├── format.ts
+│   │   ├── validation.ts
+│   │   └── constants.ts
+│   │
 │   ├── App.tsx
-│   └── main.tsx
+│   ├── main.tsx
+│   └── vite-env.d.ts
+│
 ├── index.html
 ├── package.json
 ├── tsconfig.json
 ├── vite.config.ts
+├── .env.example
+├── .gitignore
 └── README.md
 ```
 

@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+:root,
+[data-style="console"] {
+  --page: #f5f5f9; --panel: #ffffff; --ink: #15151e; --muted: #6a6a7d; --line: #e2e2eb;
+  --accent: #4f46e5; --accent-on: #ffffff; --accent-soft: #eceeff;
+  --ok: #16a34a; --warn: #b45309; --bad: #dc2626; --bad-soft: #fef0f0;
+  --r: 6px; --head: 'Plus Jakarta Sans', 'Noto Sans Khmer', sans-serif;
+  color-scheme: light;
+}
+[data-style="editorial"] {
+    --page: #f6f1e9; --panel: #fffdf8; --ink: #2a2118; --muted: #7a6d5d; --line: #e6dccb;
+    --accent: #c2410c; --accent-on: #ffffff; --accent-soft: #fbe8d9;
+    --ok: #3f7d3a; --warn: #a16207; --bad: #b91c1c; --bad-soft: #fbe9e7;
+    --r: 4px; --head: 'Fraunces', 'Noto Serif Khmer', serif;
+    color-scheme: light;
+    }
+[data-style="neon"] {
+    --page: #07070d; --panel: #0f0f1a; --ink: #e8e8ff; --muted: #8a8ab0; --line: #25254a;
+    --accent: #22d3ee; --accent-on: #04141a; --accent-soft: #0c2a35;
+    --ok: #4ade80; --warn: #fbbf24; --bad: #ff8f84; --bad-soft: #3a1c24;
+    --r: 8px; --head: 'Plus Jakarta Sans', 'Noto Sans Khmer', sans-serif;
+    color-scheme: dark;
+    }
+[data-style="pastel"] {
+    --page: #fdf2f8; --panel: #ffffff; --ink: #3b1d36; --muted: #8b6a85; --line: #f5d0e6;
+    --accent: #db2777; --accent-on: #ffffff; --accent-soft: #fce7f3;
+    --ok: #15803d; --warn: #b45309; --bad: #be123c; --bad-soft: #ffe4e6;
+    --r: 14px; --head: 'Plus Jakarta Sans', 'Noto Sans Khmer', sans-serif;
+    color-scheme: light;
+    }
+[data-style="ocean"] {
+    --page: #eef6fb; --panel: #ffffff; --ink: #0b2536; --muted: #5b7a8d; --line: #d4e6f1;
+    --accent: #0369a1; --accent-on: #ffffff; --accent-soft: #e0f2fe;
+    --ok: #15803d; --warn: #b45309; --bad: #dc2626; --bad-soft: #fef0f0;
+    --r: 10px; color-scheme: light;
+    }
+[data-style="forest"] {
+    --page: #f1f5ee; --panel: #fcfdfa; --ink: #1c2b1f; --muted: #627565; --line: #dbe5d6;
+    --accent: #2f7d4f; --accent-on: #ffffff; --accent-soft: #dcf0e2;
+    --ok: #2f7d4f; --warn: #a16207; --bad: #b91c1c; --bad-soft: #fbe9e7;
+    --r: 8px; color-scheme: light;
+    }
+[data-style="dusk"] {
+    --page: #14101f; --panel: #1c1730; --ink: #efe9ff; --muted: #a89cc8; --line: #322a52;
+    --accent: #a78bfa; --accent-on: #140f24; --accent-soft: #2a2150;
+    --ok: #4ade80; --warn: #fbbf24; --bad: #ff8f84; --bad-soft: #3a1c24;
+    --r: 12px; color-scheme: dark;
+    }
+[data-style="mono"] {
+    --page: #fafafa; --panel: #ffffff; --ink: #111111; --muted: #6b6b6b; --line: #e5e5e5;
+    --accent: #111111; --accent-on: #ffffff; --accent-soft: #efefef;
+    --ok: #166534; --warn: #92400e; --bad: #b91c1c; --bad-soft: #fef0f0;
+    --r: 2px; color-scheme: light;
+    }
+[data-style="midnight"] {
+    --page: #0d1117; --panel: #161b22; --ink: #e6edf3; --muted: #8b949e; --line: #30363d;
+    --accent: #58a6ff; --accent-on: #0d1117; --accent-soft: #0f2744;
+    --ok: #3fb950; --warn: #d29922; --bad: #f85149; --bad-soft: #3a1418;
+    --r: 6px; color-scheme: dark;
+    }
+
+@theme inline {
+    --color-page: var(--page);
+    --color-panel: var(--panel);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-line: var(--line);
+    --color-accent: var(--accent);
+    --color-accent-on: var(--accent-on);
+    --color-accent-soft: var(--accent-soft);
+    --color-ok: var(--ok);
+    --color-warn: var(--warn);
+    --color-bad: var(--bad);
+    --color-bad-soft: var(--bad-soft);
+    --radius-md: calc(var(--r) * 0.6);
+    --radius-lg: var(--r);
+    --radius-xl: calc(var(--r) * 1.4);
+    --radius-2xl: calc(var(--r) * 1.8);
+    --font-head: var(--head);
+    }
+
+@font-face {
+    font-family: 'Battambang';
+    src: url('/fonts/Battambang-Regular.ttf') format('truetype');
+    font-weight: 400; font-display: swap;
+    unicode-range: U+1780-17FF, U+19E0-19FF;
+    }
+@font-face {
+    font-family: 'Battambang';
+    src: url('/fonts/Battambang-Bold.ttf') format('truetype');
+    font-weight: 700; font-display: swap;
+    unicode-range: U+1780-17FF, U+19E0-19FF;
+    }
+@font-face {
+    font-family: 'Moul';
+    src: url('/fonts/Moul-Regular.ttf') format('truetype');
+    font-display: swap;
+    unicode-range: U+1780-17FF, U+19E0-19FF;
+    }
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', 'Khmer OS Battambang', 'Noto Sans Khmer', system-ui, sans-serif;
+    --font-khmer: 'Khmer OS Battambang', 'Noto Sans Khmer', 'Plus Jakarta Sans', sans-serif;
+    --font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Khmer OS Battambang', 'Noto Sans Khmer', monospace;
+    }
+
+@layer base {
+    body { background: var(--page); color: var(--ink); font-family: var(--font-sans); }
+    ::selection { background: var(--accent-soft); }
+    }
+
+@keyframes box-in { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+    .animate-box { animation: box-in .25s ease-out both; }
+
+@keyframes scan-line { from { top: 0; } to { top: 100%; } }
+    [data-scanning] .scan-host::after {
+    content: ""; position: absolute; inset-inline: 0; height: 3px;
+    background: var(--accent); box-shadow: 0 0 12px var(--accent);
+    animation: scan-line 1.8s ease-in-out infinite alternate; pointer-events: none;
+    }
+@media (prefers-reduced-motion: reduce) {
+    .animate-box, [data-scanning] .scan-host::after { animation: none; }
+}
