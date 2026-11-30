@@ -11,15 +11,13 @@
 
 <br />
 
-<a href="#about">
-  <img src="https://img.shields.io/badge/អំពីគម្រោង-0D9488?style=for-the-badge" alt="អំពីគម្រោង" />
-</a>
-<a href="#features">
-  <img src="https://img.shields.io/badge/មុខងារ-2563EB?style=for-the-badge" alt="មុខងារ" />
-</a>
-<a href="#installation">
-  <img src="https://img.shields.io/badge/ការដំឡើង-7C3AED?style=for-the-badge" alt="ការដំឡើង" />
-</a>
+<div align="center">
+  <a href="#about">អំពីគម្រោង</a>
+  &nbsp; · &nbsp;
+  <a href="#features">មុខងារ</a>
+  &nbsp; · &nbsp;
+  <a href="#installation">ការដំឡើង</a>
+</div>
 
 <br />
 <br />
