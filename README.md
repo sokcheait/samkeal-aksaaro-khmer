@@ -1,7 +1,7 @@
 
 <div align="center">
 
-<img src="/logo/logo.png" alt="Khmer Logo" width="90" />
+<img src="./public/logo/logo.png" alt="សម្គាល់អក្សរខ្មែរ" width="90" />
 
 # សម្គាល់អក្សរខ្មែរ
 
