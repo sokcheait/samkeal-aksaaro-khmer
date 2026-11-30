@@ -15,6 +15,7 @@ export default function Login({ onLogin }: Props) {
     const [remember, setRemember] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
+    console.log('API =', import.meta.env.VITE_API_URL);
 
     const submit = async (e: FormEvent) => {
         e.preventDefault();
