@@ -15,6 +15,7 @@ interface Session {
 
 const KEY = 'ocr_session';
 const stores = [() => sessionStorage, () => localStorage];
+const API = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').replace(/\/+$/, '');
 
 function read(): Session | null {
     for (const get of stores) {
@@ -194,6 +195,54 @@ export function useAuth() {
         return () => clearTimeout(t);
     }, [session, logout]);
 
+    /**
+     * Replace the API key of the signed-in user.
+     * Returns the new plaintext key so Settings can display it.
+     */
+    const createKey = useCallback(async (): Promise<string> => {
+        if (!session) {
+            throw new Error('You are signed out.');
+        }
+
+        let r: Response;
+
+        try {
+            r = await fetch(`${API}/me/key`, {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${session.token}`,
+                    Accept: 'application/json',
+                },
+            });
+        } catch {
+            throw new Error(
+                'Cannot connect to the server. Please try again.',
+            );
+        }
+
+        const j = await readJson(r);
+
+        if (!r.ok) {
+            throw new Error(
+                typeof j.detail === 'string'
+                    ? j.detail
+                    : `Could not create a key (HTTP ${r.status}).`,
+            );
+        }
+
+        if (typeof j.api_key !== 'string') {
+            throw new Error(
+                'Invalid response from server.',
+            );
+        }
+
+        // Store in memory for the existing registration popup.
+        setNewKey(j.api_key);
+
+        // Return the key to Settings.tsx.
+        return j.api_key;
+    }, [session]);
+
     return {
         user: session?.user ?? null,
         token: session?.token ?? null,
@@ -203,5 +252,6 @@ export function useAuth() {
         logout,
         newKey,
         clearNewKey,
+        createKey
     };
 }

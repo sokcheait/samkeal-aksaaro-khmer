@@ -110,6 +110,50 @@ const en = {
     // en
     'home.nav.features': 'Features',
     'home.menu': 'Menu',
+
+    'settings.title': 'Settings',
+    'settings.subtitle': 'Your account and the credentials used to call the API.',
+    'settings.account': 'Account',
+    'settings.name': 'Name',
+    'settings.email': 'Email',
+    'settings.role': 'Role',
+
+    'settings.key.title': 'API key',
+    'settings.key.hint': 'Use this key in the X-API-Key header. It is shown only once, so create a new one if you lose it.',
+    'settings.key.serverManaged': 'This account uses a key from the server settings, so it cannot be replaced here.',
+    'settings.key.create': 'Create new key',
+    'settings.key.confirmTitle': 'Replace your current API key?',
+    'settings.key.confirmText': 'This replaces your current key. Anything still using the old key stops working immediately.',
+    'settings.key.replace': 'Replace key',
+    'settings.key.creating': 'Creating…',
+    'settings.key.cancel': 'Cancel',
+    'settings.key.errCreate': 'Could not create a key.',
+    'settings.key.errCopy': 'Could not copy the API key.',
+
+    'settings.modal.title': 'API key created',
+    'settings.modal.subtitle': 'Your new API key is ready to use.',
+    'settings.modal.close': 'Close',
+    'settings.modal.warnTitle': 'Save your API key now',
+    'settings.modal.warnText': 'This is the only time your full API key will be displayed. Copy it or download the JSON file before closing this window.',
+    'settings.modal.yourKey': 'Your API key',
+    'settings.modal.copy': 'Copy',
+    'settings.modal.copied': 'Copied',
+    'settings.modal.copyKey': 'Copy API key',
+    'settings.modal.copiedClipboard': 'Copied to clipboard',
+    'settings.modal.download': 'Download JSON',
+    'settings.modal.done': 'Done',
+
+    'settings.session.title': 'Session token',
+    'settings.session.text': 'Valid for this sign-in only. Your permanent API key is shown once when it is created. Use “Create new key” above if you need another.',
+    'settings.session.show': 'Show',
+    'settings.session.hide': 'Hide',
+    'settings.session.copy': 'Copy',
+    'settings.session.copied': 'Copied',
+    'settings.session.warn': 'Treat this like a password. Anyone with it can act as you.',
+    'settings.session.none': 'No active session token.',
+
+    'settings.usage.title': 'API usage',
+    'settings.usage.note': 'Replace YOUR_TOKEN with your API key.',
 };
 
 export type Key = keyof typeof en;
@@ -219,6 +263,50 @@ const km: Record<Key, string> = {
     // km
     'home.nav.features': 'លក្ខណៈពិសេស',
     'home.menu': 'ម៉ឺនុយ',
+
+     'settings.title': 'ការកំណត់',
+    'settings.subtitle': 'គណនីរបស់អ្នក និងអត្តសញ្ញាណប័ណ្ណដែលប្រើសម្រាប់ហៅ API។',
+    'settings.account': 'គណនី',
+    'settings.name': 'ឈ្មោះ',
+    'settings.email': 'អ៊ីមែល',
+    'settings.role': 'តួនាទី',
+
+    'settings.key.title': 'សោ API',
+    'settings.key.hint': 'ប្រើសោនេះក្នុង header X-API-Key។ វាត្រូវបានបង្ហាញតែម្តងគត់ ដូច្នេះសូមបង្កើតសោថ្មី ប្រសិនបើអ្នកបាត់វា។',
+    'settings.key.serverManaged': 'គណនីនេះប្រើសោពីការកំណត់ម៉ាស៊ីនមេ ដូច្នេះមិនអាចជំនួសនៅទីនេះបានទេ។',
+    'settings.key.create': 'បង្កើតសោថ្មី',
+    'settings.key.confirmTitle': 'ជំនួសសោ API បច្ចុប្បន្នរបស់អ្នកមែនទេ?',
+    'settings.key.confirmText': 'សកម្មភាពនេះនឹងជំនួសសោបច្ចុប្បន្នរបស់អ្នក។ អ្វីៗដែលនៅតែប្រើសោចាស់ នឹងឈប់ដំណើរការភ្លាមៗ។',
+    'settings.key.replace': 'ជំនួសសោ',
+    'settings.key.creating': 'កំពុងបង្កើត…',
+    'settings.key.cancel': 'បោះបង់',
+    'settings.key.errCreate': 'មិនអាចបង្កើតសោបានទេ។',
+    'settings.key.errCopy': 'មិនអាចចម្លងសោ API បានទេ។',
+
+    'settings.modal.title': 'បានបង្កើតសោ API',
+    'settings.modal.subtitle': 'សោ API ថ្មីរបស់អ្នករួចរាល់សម្រាប់ប្រើប្រាស់។',
+    'settings.modal.close': 'បិទ',
+    'settings.modal.warnTitle': 'សូមរក្សាទុកសោ API របស់អ្នកឥឡូវនេះ',
+    'settings.modal.warnText': 'នេះជាលើកតែមួយគត់ដែលសោ API ពេញលេញរបស់អ្នកត្រូវបានបង្ហាញ។ សូមចម្លងវា ឬទាញយកឯកសារ JSON មុនពេលបិទបង្អួចនេះ។',
+    'settings.modal.yourKey': 'សោ API របស់អ្នក',
+    'settings.modal.copy': 'ចម្លង',
+    'settings.modal.copied': 'បានចម្លង',
+    'settings.modal.copyKey': 'ចម្លងសោ API',
+    'settings.modal.copiedClipboard': 'បានចម្លងទៅក្ដារតម្បៀតខ្ទាស់',
+    'settings.modal.download': 'ទាញយក JSON',
+    'settings.modal.done': 'រួចរាល់',
+
+    'settings.session.title': 'ថូខឹនសម័យ',
+    'settings.session.text': 'មានសុពលភាពសម្រាប់តែការចូលគណនីនេះប៉ុណ្ណោះ។ សោ API អចិន្ត្រៃយ៍របស់អ្នកត្រូវបានបង្ហាញតែម្តងនៅពេលបង្កើត។ សូមប្រើ “បង្កើតសោថ្មី” ខាងលើ ប្រសិនបើអ្នកត្រូវការសោមួយទៀត។',
+    'settings.session.show': 'បង្ហាញ',
+    'settings.session.hide': 'លាក់',
+    'settings.session.copy': 'ចម្លង',
+    'settings.session.copied': 'បានចម្លង',
+    'settings.session.warn': 'សូមចាត់ទុកវាដូចពាក្យសម្ងាត់។ អ្នកដែលមានវា អាចធ្វើសកម្មភាពជាអ្នកបាន។',
+    'settings.session.none': 'គ្មានថូខឹនសម័យដែលកំពុងសកម្មទេ។',
+
+    'settings.usage.title': 'ការប្រើប្រាស់ API',
+    'settings.usage.note': 'ជំនួស YOUR_TOKEN ដោយសោ API របស់អ្នក។',
 
 };
 
