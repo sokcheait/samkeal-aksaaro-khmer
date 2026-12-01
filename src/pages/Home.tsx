@@ -44,11 +44,18 @@ export default function Home() {
     const [status, setStatus] = useState<Status>('checking');
 
     useEffect(() => {
-        const ctrl = new AbortController();
-        fetch(`${API}/health`, { signal: ctrl.signal })
-            .then((r) => setStatus(r.ok ? 'ok' : 'down'))
-            .catch((e) => { if (e.name !== 'AbortError') setStatus('down'); });
-        return () => ctrl.abort();
+        let alive = true;
+        const url = `${API}/health`;
+        fetch(url)
+            .then(async (r) => {
+                const d = await r.json();
+                if (alive) setStatus(r.ok && d.ok === true ? 'ok' : 'down');
+            })
+            .catch((e) => {
+                console.warn('health check failed:', url, e);
+                if (alive) setStatus('down');
+            });
+        return () => { alive = false; };
     }, []);
 
     const ui = STATUS_UI[status];
