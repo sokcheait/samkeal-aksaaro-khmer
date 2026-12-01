@@ -7,7 +7,7 @@ const API_PATHS = ['id-card-ocr', 'passport-ocr', 'health', 'requests', 'login',
 export default defineConfig(({ mode }) => {
     // '' prefix = load every var, not just VITE_*
     const env = loadEnv(mode, '.', '');
-    const target = env.API_URL || 'http://localhost:8001';
+    const target = env.VITE_API_URL || 'http://localhost:8001';
 
     return {
         plugins: [react(), tailwindcss()],
