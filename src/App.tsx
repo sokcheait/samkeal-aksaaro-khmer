@@ -47,7 +47,7 @@ export default function App() {
         }
     }, [auth.user, auth.checking]);
 
-    if (auth.checking) return <Loading fullscreen label="Checking your session…" />;
+    // if (auth.checking) return <Loading fullscreen label="Checking your session…" />;
 
     if (!auth.user) {
         const here = norm(path);
