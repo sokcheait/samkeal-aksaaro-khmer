@@ -110,8 +110,9 @@ export default function Dashboard() {
                     const type = r.headers.get('content-type') ?? 'no content-type';
                     if (/^\s*<(!doctype|html)/i.test(raw)) {
                         throw new Error(
-                            'The /stats request was answered by the web server (an HTML page), not by the API. ' +
-                                'Add /stats to the proxy list and restart the dev server.',
+                            'The /stats request returned a web page, not API data. Check that: (1) vite.config.ts lists ' +
+                                '"stats" and "requests" and the dev server was restarted, and (2) the API at VITE_API_URL ' +
+                                'is running the latest main.py (a deployed API also needs /stats and /requests in its rewrites).',
                         );
                     }
                     throw new Error(`Unexpected answer from /stats (HTTP ${r.status}, ${type}): ${raw.slice(0, 80)}`);
