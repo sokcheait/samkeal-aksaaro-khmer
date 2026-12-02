@@ -2,9 +2,9 @@
     "buildCommand": "npm run build",
     "outputDirectory": "dist",
     "rewrites": [
-        { "source": "/:p(id-card-ocr|passport-ocr|health|requests|login|register|me)",
+        { "source": "/:p(id-card-ocr|passport-ocr|health|requests|login|register|me|stats)",
           "destination": "https://khmer-ocr-api.vercel.app/:p" },
-        { "source": "/:p(id-card-ocr|passport-ocr|health|requests|login|register|me)/:rest*",
+        { "source": "/:p(id-card-ocr|passport-ocr|health|requests|login|register|me|stats)/:rest*",
           "destination": "https://khmer-ocr-api.vercel.app/:p/:rest*" },
         { "source": "/((?!api/|assets/|.*\\..*).*)", "destination": "/index.html" }
     ]
