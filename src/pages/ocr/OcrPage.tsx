@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ChangeEvent, DragEvent, ReactNode } from 'react';
+import type { ChangeEvent, DragEvent, PointerEvent, ReactNode } from 'react';
 import ImageCropper, { type CropRect } from '../../components/common/ImageCropper';
 import { ENDPOINTS } from '../../endpoints';
 import type { OcrResponse } from '../../types';
