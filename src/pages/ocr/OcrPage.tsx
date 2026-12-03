@@ -1238,6 +1238,7 @@ export default function OcrPage({ endpointId, title, subject }: Props) {
             const isJson = (r.headers.get('content-type') ?? '').includes('application/json');
             const j = isJson ? await r.json() : null;
             if (ac.signal.aborted) return;
+            console.log(j);
 
             if (!r.ok) {
                 throw new Error(
