@@ -2,7 +2,8 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
-const API_PATHS = ['id-card-ocr', 'passport-ocr', 'health', 'requests', 'login', 'register', 'me','stats','requests'];
+// Paths sent to the Python server. Everything else is served by Vite.
+const API_PATHS = ['api', 'id-card-ocr', 'passport-ocr', 'health', 'requests', 'stats'];
 
 export default defineConfig(({ mode }) => {
     // '' prefix = load every var, not just VITE_*

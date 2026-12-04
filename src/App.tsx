@@ -31,7 +31,7 @@ export default function App() {
 
     useEffect(() => {
         if (auth.checking) return;
-        const pages = ['/dashboard', ...ENDPOINTS.map((e) => '/' + e.id)];
+        const pages = ['/dashboard','users', ...ENDPOINTS.map((e) => '/' + e.id)];
         const go = (url: string) => {
             window.history.replaceState(null, '', url);
             window.dispatchEvent(new PopStateEvent('popstate'));   // updates useRoute and `path`
@@ -77,7 +77,7 @@ export default function App() {
 
     return (
         <MainLayout user={auth.user} onLogout={auth.logout}>
-            <AppRoutes />
+            <AppRoutes user={auth.user} api={auth.api} />
             {auth.newKey && (
                 <div role="dialog" aria-modal="true" aria-labelledby="api-key-title"
                     className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">

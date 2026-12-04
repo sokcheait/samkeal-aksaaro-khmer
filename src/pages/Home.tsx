@@ -3,10 +3,13 @@ import { useT, type Key } from '../hooks/i18n';
 import { useCopy } from '../hooks/util';
 import HomeHeader from './HomeHeader';
 
-const API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') ?? 'https://YOUR-DOMAIN';
+// Used for real requests. Empty = same origin, so the Vite proxy (dev) or vercel.json (prod) handles it.
+const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').replace(/\/+$/, '');
+// Only shown in the curl example.
+const API_SHOWN = API_BASE || window.location.origin;
 
-const CURL = `curl -X POST ${API}/id-card-ocr \\
-    -H "X-API-Key: YOUR_API_KEY" \\
+const CURL = `curl -X POST ${API_SHOWN}/id-card-ocr \\
+    -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \\
     -F "image=@id-card.jpg"`;
 
 type Status = 'checking' | 'ok' | 'down';
@@ -28,15 +31,13 @@ const STEPS: Key[] = ['home.s1', 'home.s2', 'home.s3'];
 const ENDPOINT_LIST: { method: 'GET' | 'POST'; path: string; desc: Key }[] = [
     { method: 'POST', path: '/id-card-ocr',  desc: 'home.ep.id' },
     { method: 'POST', path: '/passport-ocr', desc: 'home.ep.passport' },
-    { method: 'GET',  path: '/health',       desc: 'home.ep.health' },
+    { method: 'GET',  path: '/api/health',   desc: 'home.ep.health' },
 ];
 
 const INFO: Key[] = ['home.i1', 'home.i2', 'home.i3'];
 
 const card = 'rounded-2xl border border-line bg-panel';
 const primaryBtn = 'rounded-xl bg-accent px-6 py-3 font-semibold text-white shadow-lg shadow-accent/25 transition hover:-translate-y-0.5 hover:opacity-95 active:translate-y-0';
-const outlineBtn = 'rounded-xl border border-accent px-6 py-3 font-semibold text-accent transition hover:bg-accent/10';
-const ghostBtn = 'rounded-xl border border-line px-6 py-3 font-medium transition hover:border-accent hover:text-accent';
 
 export default function Home() {
     const t = useT();
@@ -45,11 +46,12 @@ export default function Home() {
 
     useEffect(() => {
         let alive = true;
-        const url = `${API}/health`;
-        fetch(url)
-            .then(async (r) => {
-                const d = await r.json();
-                if (alive) setStatus(r.ok && d.ok === true ? 'ok' : 'down');
+        const url = `${API_BASE}/api/health`;
+        fetch(url, { headers: { Accept: 'application/json' } })
+            .then((r) => {
+                // A 200 that is not JSON means the proxy sent us the React page, not the API.
+                const isJson = (r.headers.get('content-type') ?? '').includes('application/json');
+                if (alive) setStatus(r.ok && isJson ? 'ok' : 'down');
             })
             .catch((e) => {
                 console.warn('health check failed:', url, e);
@@ -148,7 +150,7 @@ export default function Home() {
                         <ul className="mt-3 list-disc space-y-1 pl-6">
                             {INFO.map((k) => <li key={k}>{t(k)}</li>)}
                             <li>
-                                {t('home.i4')} <code className="font-code text-sm">X-API-Key</code> {t('home.or')}{' '}
+                                {t('home.i4')}{' '}
                                 <code className="font-code text-sm">Authorization: Bearer</code>
                             </li>
                         </ul>

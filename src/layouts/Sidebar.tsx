@@ -5,6 +5,10 @@ interface Item {
     label: string;
     to: string;
     icon: ReactNode;
+    adminOnly?: boolean;
+}
+interface Props {
+    isAdmin?: boolean;
 }
 
 const Icon = ({ children }: { children: ReactNode }) => (
@@ -17,6 +21,8 @@ const Icon = ({ children }: { children: ReactNode }) => (
 const items: Item[] = [
     { label: 'Dashboard', to: '/dashboard',
       icon: <Icon><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></Icon> },
+    { label: 'Users', to: '/users', adminOnly: true,
+      icon: <Icon><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .6 3.3 2.4 3.5 5.2" /></Icon> },
     { label: 'ID Card OCR', to: '/id-card',
       icon: <Icon><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="M6 16c.6-1.4 1.8-2 3-2s2.4.6 3 2M15 10h3M15 13h3" /></Icon> },
     { label: 'Passport OCR', to: '/passport',
