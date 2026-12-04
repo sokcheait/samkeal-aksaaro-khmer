@@ -5,7 +5,7 @@ import Settings from '../pages/settings/Settings';
 // import About from '../pages/about/About';
 import IdCard from '../pages/ocr/IdCard';
 import Passport from '../pages/ocr/Passport';
-import Users from '../pages/users';
+import Users from '../pages/users/Index';
 
 import NotFound from '../pages/errors/NotFound';
 
