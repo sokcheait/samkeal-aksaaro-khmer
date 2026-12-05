@@ -78,25 +78,6 @@ export default function App() {
     return (
         <MainLayout user={auth.user} onLogout={auth.logout}>
             <AppRoutes user={auth.user} api={auth.api} />
-            {auth.newKey && (
-                <div role="dialog" aria-modal="true" aria-labelledby="api-key-title"
-                    className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
-                    <div className="w-full max-w-md space-y-4 rounded-2xl border border-line bg-panel p-6 shadow-lg">
-                        <h2 id="api-key-title" className="text-lg font-bold">Your API key</h2>
-                        <p className="text-sm text-muted">
-                            Copy or download it now. It is shown only once. Anyone with this key can use your account.
-                        </p>
-                        <code className="block break-all rounded-lg bg-page p-3 text-sm">{auth.newKey}</code>
-                        <div className="flex flex-wrap justify-end gap-2">
-                            <Button onClick={() => copy(auth.newKey!, 'api-key')}>
-                                {copied === 'api-key' ? 'Copied' : 'Copy'}
-                            </Button>
-                            <Button onClick={downloadKey}>Download JSON</Button>
-                            <Button onClick={auth.clearNewKey}>Done</Button>
-                        </div>
-                    </div>
-                </div>
-            )}
         </MainLayout>
     );
 }

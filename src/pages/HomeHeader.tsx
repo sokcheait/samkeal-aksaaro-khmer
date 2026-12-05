@@ -6,16 +6,49 @@ import StylePicker from '../components/ui/StylePicker';
 
 const LINKS: { href: string; label: Key }[] = [
     { href: '#features',  label: 'home.nav.features' },
+    { href: '#flow',      label: 'home.nav.flow' },
     { href: '#start',     label: 'home.start' },
     { href: '#endpoints', label: 'home.endpoints' },
 ];
 
-const linkCls = 'rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-accent';
+const linkCls = (on: boolean) =>
+    `relative rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+        on ? 'bg-accent text-white shadow-md shadow-accent/30' : 'text-muted hover:bg-accent/10 hover:text-accent'
+    }`;
+
+/** The link of the section currently under the header ('' while at the top of the page). */
+function useActiveSection() {
+    const [active, setActive] = useState('');
+
+    useEffect(() => {
+        const update = () => {
+            let current = '';
+            for (const { href } of LINKS) {
+                const el = document.querySelector(href);
+                if (el && el.getBoundingClientRect().top <= 120) current = href;
+            }
+            // the last section may be too short to reach the header
+            const atBottom = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+            if (atBottom) current = LINKS[LINKS.length - 1].href;
+            setActive(current);
+        };
+        update();
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        return () => {
+            window.removeEventListener('scroll', update);
+            window.removeEventListener('resize', update);
+        };
+    }, []);
+
+    return active;
+}
 
 export default function HomeHeader() {
     const t = useT();
     const [style, setStyle] = useStyle();
     const [open, setOpen] = useState(false);
+    const active = useActiveSection();
 
     // close the menu with Escape
     useEffect(() => {
@@ -34,8 +67,13 @@ export default function HomeHeader() {
                 </a>
 
                 {/* desktop menu */}
-                <nav className="hidden items-center gap-1 md:flex">
-                    {LINKS.map((l) => <a key={l.href} href={l.href} className={linkCls}>{t(l.label)}</a>)}
+                <nav className="hidden items-center gap-1 rounded-full border border-line bg-page/70 p-1 md:flex">
+                    {LINKS.map((l) => (
+                        <a key={l.href} href={l.href} aria-current={active === l.href ? 'location' : undefined}
+                           className={linkCls(active === l.href)}>
+                            {t(l.label)}
+                        </a>
+                    ))}
                 </nav>
 
                 <div className="flex items-center gap-2 sm:gap-3">
@@ -62,7 +100,11 @@ export default function HomeHeader() {
                 <nav id="home-menu" className="border-t border-line bg-panel px-4 py-3 md:hidden">
                     <div className="mx-auto flex max-w-5xl flex-col gap-1">
                         {LINKS.map((l) => (
-                            <a key={l.href} href={l.href} onClick={() => setOpen(false)} className={linkCls}>{t(l.label)}</a>
+                            <a key={l.href} href={l.href} onClick={() => setOpen(false)}
+                               aria-current={active === l.href ? 'location' : undefined}
+                               className={linkCls(active === l.href)}>
+                                {t(l.label)}
+                            </a>
                         ))}
                         <div className="mt-2 grid grid-cols-2 gap-2 sm:hidden">
                             <a href="/sign-in"

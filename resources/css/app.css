@@ -80,6 +80,28 @@
     --font-head: var(--head);
     }
 
+@theme {
+    --animate-marquee: marquee 35s linear infinite;
+    --animate-float: float 5s ease-in-out infinite;
+    --animate-scan-y: scan-y 3.2s ease-in-out infinite alternate;
+    --animate-draw: draw 1.6s ease-out both;
+    --animate-field: field 6.4s ease-in-out infinite;
+    --animate-blink: blink 1.6s ease-in-out infinite;
+    --animate-doc-in: doc-in .6s ease-out both;
+
+    @keyframes float   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes scan-y  { from { transform: translateY(0); } to { transform: translateY(250px); } }
+    @keyframes draw    { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes field   { 0%, 15% { opacity: 0; } 30%, 80% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes blink   { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+    @keyframes doc-in  { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+    @keyframes marquee {
+        from { transform: translateX(0); }
+        to   { transform: translateX(-50%); }
+    }
+}    
+
 @font-face {
     font-family: 'Battambang';
     src: url('/fonts/Battambang-Regular.ttf') format('truetype');

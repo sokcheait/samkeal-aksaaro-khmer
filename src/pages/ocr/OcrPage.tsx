@@ -10,12 +10,22 @@ import { Button } from '../../components/ui/primitives';
 const MAX_MB = 10;
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
 
-const TABS = ['Text lines', 'Fields', 'Code'] as const;
-type Tab = (typeof TABS)[number];
+// empty in development (the Vite proxy handles /api); set VITE_API_URL for the deployed site
+const API_URL = ((import.meta as unknown as { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL ?? '').replace(/\/$/, '');
 
-// a line can be a plain string or an object like { text: '...' }
-const lineText = (l: unknown): string =>
-    typeof l === 'string' ? l : (l as { text?: string })?.text ?? JSON.stringify(l);
+/** Turn nested objects (the address details) into flat keys, e.g. present_address_province. */
+function flattenResult(result: OcrResponse): OcrResponse {
+    return Object.fromEntries(
+        Object.entries(result).flatMap(([k, v]): [string, unknown][] =>
+            v && typeof v === 'object' && !Array.isArray(v)
+                ? Object.entries(v).map(([sub, x]): [string, unknown] => [`${k.replace(/_detail$/, '')}_${sub}`, x ?? '-'])
+                : [[k, v]],
+        ),
+    ) as unknown as OcrResponse;
+}
+
+const TABS = ['Fields', 'Code'] as const;
+type Tab = (typeof TABS)[number];
 
 const empty = 'grid min-h-40 place-items-center px-4 text-center text-sm text-muted';
 
@@ -1181,7 +1191,7 @@ export default function OcrPage({ endpointId, title, subject }: Props) {
     const [autoScan, setAutoScan] = useState(true);
     const [autoCrop, setAutoCrop] = useState(true);   // trim the background right after upload
     const [preparing, setPreparing] = useState(false); // auto crop is running
-    const [autoCropped, setAutoCropped] = useState(false);
+    const [, setAutoCropped] = useState(false);
     const [edited, setEdited] = useState(false);       // rotated, flipped or enhanced
     const [editTool, setEditTool] = useState<Tool>('card'); // the tool the popup opens with
     const [editOpen, setEditOpen] = useState(false);   // the edit popup
@@ -1190,8 +1200,8 @@ export default function OcrPage({ endpointId, title, subject }: Props) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [result, setResult] = useState<OcrResponse | null>(null);
-    const [tab, setTab] = useState<Tab>('Text lines');
-    const [active, setActive] = useState<number | null>(null);
+    const [raw, setRaw] = useState<unknown>(null); // the full response: { code, status, data }
+    const [tab, setTab] = useState<Tab>('Fields');
 
     // always show what is being scanned (the original, or the cropped / edited version)
     const shown = working;
@@ -1217,14 +1227,14 @@ export default function OcrPage({ endpointId, title, subject }: Props) {
         setLoading(true);
         setError(null);
         setResult(null);
-        setTab('Text lines');
+        setTab('Fields');
         try {
             const body = new FormData();
             body.append('image', f);
 
             let r: Response;
             try {
-                r = await fetch(endpoint.path, {
+                r = await fetch(`${API_URL}${endpoint.path}`, {
                     method: 'POST',
                     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
                     body,
@@ -1238,7 +1248,19 @@ export default function OcrPage({ endpointId, title, subject }: Props) {
             const isJson = (r.headers.get('content-type') ?? '').includes('application/json');
             const j = isJson ? await r.json() : null;
             if (ac.signal.aborted) return;
-            console.log([j,r]);
+
+            // wrong kind of document: empty the upload form and keep only the message
+            if (r.status === 404 && typeof j?.detail === 'string' && j.detail.includes('not found in the image')) {
+                pickId.current++;
+                setFile(null);
+                setWorking(null);
+                setRaw(null);
+                setEdited(false);
+                setAutoCropped(false);
+                setEditOpen(false);
+                setError(`This is not a ${subject}. Please upload another image.`);
+                return;
+            }
 
             if (!r.ok) {
                 throw new Error(
@@ -1246,7 +1268,11 @@ export default function OcrPage({ endpointId, title, subject }: Props) {
                 );
             }
             if (!j) throw new Error('The server did not return JSON. Check the proxy for this route.');
-            setResult(j as OcrResponse);
+            // the fields are inside "data": { code, status, data }
+            const data = j.data ?? j;
+            if (!Object.keys(data).length) throw new Error('The server returned empty data.');
+            setRaw(j);
+            setResult(data as OcrResponse);
         } catch (e) {
             if (ac.signal.aborted) return;
             setError(e instanceof Error ? e.message : 'Scan failed.');
@@ -1260,7 +1286,7 @@ export default function OcrPage({ endpointId, title, subject }: Props) {
         const id = ++pickId.current;
         setResult(null);
         setError(null);
-        setTab('Text lines');
+        setTab('Fields');
         setAutoCropped(false);
         setEdited(false);
         setPreparing(false);
@@ -1319,7 +1345,7 @@ export default function OcrPage({ endpointId, title, subject }: Props) {
         setWorking(null);
         setResult(null);
         setError(null);
-        setTab('Text lines');
+        setTab('Fields');
     };
 
     const useOriginal = () => {
@@ -1343,11 +1369,7 @@ export default function OcrPage({ endpointId, title, subject }: Props) {
     const busy = loading || preparing;
 
     // ---- result data ----
-    const lines: { text: string }[] = Array.isArray(result?.lines)
-        ? (result!.lines as unknown[]).map((l) => ({ text: lineText(l) }))
-        : [];
-    const fields = result ? extraFields(result) : [];
-    const fullText = lines.map((l) => l.text).join('\n');
+    const fields = result ? extraFields(flattenResult(result)).filter(([key]) => key !== 'lines') : [];
     const desc = endpoint && 'desc' in endpoint ? String((endpoint as { desc?: string }).desc ?? '') : '';
 
     return (
@@ -1396,7 +1418,7 @@ export default function OcrPage({ endpointId, title, subject }: Props) {
                                             ? 'Cropping…'
                                             : loading
                                               ? 'Scanning…'
-                                              : `${lines.length} line${lines.length === 1 ? '' : 's'} found`}
+                                              : `${fields.length} field${fields.length === 1 ? '' : 's'} found`}
                                     </span>
                                 )}
                             </div>
@@ -1483,13 +1505,8 @@ export default function OcrPage({ endpointId, title, subject }: Props) {
                     <div className="flex items-center justify-between gap-2 px-4 pt-3">
                         <h3 className="font-head text-lg font-semibold">Result</h3>
                         <div className="flex items-center gap-2">
-                            {result && (
-                                <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">
-                                    {lines.length} lines
-                                </span>
-                            )}
-                            {lines.length > 0 && (
-                                <Button onClick={() => copy(fullText, 'all')} className="h-8 text-xs">
+                            {fields.length > 0 && (
+                                <Button onClick={() => copy(fields.map(([k, v]) => `${k}: ${v}`).join('\n'), 'all')} className="h-8 text-xs">
                                     {copied === 'all' ? 'Copied' : 'Copy all'}
                                 </Button>
                             )}
@@ -1501,7 +1518,6 @@ export default function OcrPage({ endpointId, title, subject }: Props) {
                             <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
                                     className="-mb-px border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:text-ink aria-selected:border-accent aria-selected:text-accent">
                                 {t}
-                                {t === 'Text lines' && result ? <span className="ml-1.5 text-xs opacity-70">{lines.length}</span> : null}
                                 {t === 'Fields' && result ? <span className="ml-1.5 text-xs opacity-70">{fields.length}</span> : null}
                             </button>
                         ))}
@@ -1517,29 +1533,6 @@ export default function OcrPage({ endpointId, title, subject }: Props) {
                             </div>
                         ) : (
                             <>
-                                {tab === 'Text lines' && (lines.length ? (
-                                    <ol>
-                                        {lines.map((l, i) => (
-                                            <li key={i} data-active={active === i ? '' : undefined}
-                                                onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(null)}
-                                                className="group flex items-start gap-3 border-b border-line px-4 py-2.5 transition-colors data-active:bg-accent-soft">
-                                                <span className="w-6 shrink-0 pt-0.5 text-right font-code text-xs text-muted">{i + 1}</span>
-                                                <span className="min-w-0 flex-1 wrap-break-word font-khmer leading-relaxed">{l.text}</span>
-                                                <button type="button" onClick={() => copy(l.text, 'line' + i)}
-                                                        className="shrink-0 rounded-md border border-line px-2 py-0.5 text-xs text-muted opacity-0 transition hover:border-accent hover:text-accent focus-visible:opacity-100 group-hover:opacity-100">
-                                                    {copied === 'line' + i ? 'Copied' : 'Copy'}
-                                                </button>
-                                            </li>
-                                        ))}
-                                    </ol>
-                                ) : (
-                                    <p className={empty}>
-                                        {result
-                                            ? 'No text was found. Try cropping closer to the text.'
-                                            : 'Choose an image. It is scanned automatically.'}
-                                    </p>
-                                ))}
-
                                 {tab === 'Fields' && (fields.length ? (
                                     <dl className="divide-y divide-line">
                                         {fields.map(([k, v]) => (
@@ -1557,7 +1550,7 @@ export default function OcrPage({ endpointId, title, subject }: Props) {
                                     </dl>
                                 ) : (
                                     <p className={empty}>
-                                        {result ? 'This endpoint returned no extra fields.' : 'No fields yet.'}
+                                        {result ? 'No fields were found. Try a clearer photo.' : 'Choose an image. It is scanned automatically.'}
                                     </p>
                                 ))}
 
@@ -1573,7 +1566,7 @@ export default function OcrPage({ endpointId, title, subject }: Props) {
                                         )}
                                         {result && (
                                             <pre className="max-h-[40vh] overflow-auto rounded-lg border border-line bg-page p-4 font-code text-[13px] leading-relaxed">
-                                                {JSON.stringify(result, null, 2)}
+                                                {JSON.stringify(raw, null, 2)}
                                             </pre>
                                         )}
                                     </div>
