@@ -5,6 +5,7 @@ import Settings from '../pages/settings/Settings';
 // import About from '../pages/about/About';
 import IdCard from '../pages/ocr/IdCard';
 import Passport from '../pages/ocr/Passport';
+import FaceCompare from '../pages/face/FaceCompare';
 import Users from '../pages/users/Index';
 
 import NotFound from '../pages/errors/NotFound';
@@ -35,6 +36,7 @@ export default function AppRoutes({ user, api }: Props) {
 
             <Route path="/id-card" element={<IdCard />} />
             <Route path="/passport" element={<Passport />} />
+            <Route path="/face-compare" element={<FaceCompare />} />
 
             {/* Anything not matched above shows "Page not found" */}
             <Route path="*" element={<NotFound />} />

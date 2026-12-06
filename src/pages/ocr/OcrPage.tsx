@@ -1247,6 +1247,7 @@ export default function OcrPage({ endpointId, title, subject }: Props) {
 
             const isJson = (r.headers.get('content-type') ?? '').includes('application/json');
             const j = isJson ? await r.json() : null;
+            // console.log(j)
             if (ac.signal.aborted) return;
 
             // wrong kind of document: empty the upload form and keep only the message
