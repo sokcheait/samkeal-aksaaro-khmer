@@ -1,9 +1,19 @@
-// '' in dev, '/react-tsx' in the build
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+const PREFIX = '/react-tsx';
 
-/** '/sign-in' -> '/react-tsx/sign-in'    '/' -> '/react-tsx' (dev: '/') */
-export const withBase = (p: string) => (p === '/' ? BASE || '/' : BASE + p);
+// '/react-tsx' when served under the showcase, '' on the React project's own domain
+export const BASE: string = (() => {
+    const p = window.location.pathname;
+    return p === PREFIX || p.startsWith(PREFIX + '/') ? PREFIX : '';
+})();
 
-/** '/react-tsx/sign-in' -> '/sign-in'    '/react-tsx' -> '/' */
-export const stripBase = (p: string) =>
-    BASE && (p === BASE || p.startsWith(BASE + '/')) ? p.slice(BASE.length) || '/' : p;
+// '/sign-in' -> '/react-tsx/sign-in' (or '/sign-in' with no prefix)
+export const withBase = (path: string): string =>
+    BASE + (path.startsWith('/') ? path : '/' + path);
+
+// '/react-tsx/sign-in' -> '/sign-in', '/react-tsx' or '/react-tsx/' -> '/'
+export const stripBase = (pathname: string): string => {
+    if (BASE && (pathname === BASE || pathname.startsWith(BASE + '/'))) {
+        return pathname.slice(BASE.length) || '/';
+    }
+    return pathname || '/';
+};
