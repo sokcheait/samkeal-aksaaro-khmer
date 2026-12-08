@@ -22,9 +22,13 @@ import App from './App';
 import '../resources/css/app.css'
 import 'flag-icons/css/flag-icons.min.css';
 
+const BASE = '/react-tsx';
+const { pathname } = window.location;
+const basename = pathname === BASE || pathname.startsWith(`${BASE}/`) ? BASE : '/';
+
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
-        <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <BrowserRouter basename={basename}>
             <App />
         </BrowserRouter>
     </StrictMode>
