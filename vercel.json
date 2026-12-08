@@ -1,8 +1,19 @@
 {
+    "installCommand": "npm install",
     "buildCommand": "npm run build",
     "outputDirectory": "dist",
     "rewrites": [
-        { "source": "/api/:path*", "destination": "https://khmer-ocr-api.vercel.app/api/:path*" },
-        { "source": "/((?!api/|assets/|.*\\..*).*)", "destination": "/index.html" }
+        {
+            "source": "/api/:path*",
+            "destination": "https://khmer-ocr-api-production.up.railway.app/api/:path*"
+        },
+        {
+            "source": "/react-js",
+            "destination": "https://samkeal-aksaaro-khmer-lmwb.vercel.app"
+        },
+        {
+            "source": "/react-js/:path*",
+            "destination": "https://samkeal-aksaaro-khmer-lmwb.vercel.app/:path*"
+        }
     ]
 }
