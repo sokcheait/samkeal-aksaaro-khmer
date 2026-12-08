@@ -1,28 +1,79 @@
-import { useState } from 'react';
+import { Cpu } from 'lucide-react';
+import { useStyle, getLogoTheme } from '../../hooks/util';
+import { useT } from '../../hooks/i18n';
 
-interface Props {
-    src?: string;
+interface LogoProps {
+    href?: string;
+    showName?: boolean;
     className?: string;
+    iconSize?: number;
 }
 
-export default function Logo({ src = '/logo/logo-mark.png', className = 'size-9' }: Props) {
-    const [failed, setFailed] = useState(false);
+export default function Logo({
+    href = '/',
+    showName = true,
+    className = '',
+    iconSize = 22,
+}: LogoProps) {
+    const t = useT();
+    const [style] = useStyle();
 
-    if (failed) {
-        // fallback mark: a simple "text scan" icon in the accent color
-        return (
-            <span aria-hidden="true"
-                  className={`grid shrink-0 place-items-center rounded-xl bg-accent text-white ${className}`}>
-                <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor"
-                     strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 12h8M8 9h5M8 15h6" />
-                </svg>
-            </span>
-        );
-    }
+    const theme = getLogoTheme(style);
 
     return (
-        <img src={src} alt="" width={150} height={150} onError={() => setFailed(true)}
-             className={`shrink-0 rounded-xl object-contain ${className}`} />
+        <a
+            href={href}
+            className={`group inline-flex items-center gap-3 ${className}`}
+        >
+            <span
+                className={`
+                    relative flex h-11 w-11 shrink-0
+                    items-center justify-center
+                    overflow-hidden rounded-xl
+                    bg-gradient-to-br ${theme.logo}
+                    shadow-lg ${theme.glow}
+                    transition-all duration-500
+                    group-hover:scale-105
+                `}
+            >
+                <span
+                    className={`
+                        absolute inset-0 rounded-xl
+                        ${theme.ping}
+                        transition-colors duration-500
+                    `}
+                />
+
+                <Cpu
+                    size={iconSize}
+                    className="
+                        relative z-10 text-white
+                        transition-transform duration-300
+                        group-hover:scale-110
+                    "
+                />
+
+                <span
+                    className="
+                        absolute -right-1 -top-1
+                        h-3 w-3 animate-ping
+                        rounded-full bg-white/40
+                    "
+                />
+            </span>
+
+            {showName && (
+                <span
+                    className={`
+                        bg-gradient-to-r ${theme.title}
+                        bg-clip-text text-transparent
+                        font-bold tracking-tight
+                        transition-all duration-500
+                    `}
+                >
+                    {t('app.name')}
+                </span>
+            )}
+        </a>
     );
 }

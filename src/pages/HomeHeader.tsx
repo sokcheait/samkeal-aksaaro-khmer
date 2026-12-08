@@ -3,6 +3,7 @@ import { useT, type Key } from '../hooks/i18n';
 import { useStyle } from '../hooks/util';
 import LanguageSelect from '../components/common/LanguageSelect';
 import StylePicker from '../components/ui/StylePicker';
+import Logo from "../components/common/Logo";
 
 const LINKS: { href: string; label: Key }[] = [
     { href: '#features',  label: 'home.nav.features' },
@@ -60,14 +61,15 @@ export default function HomeHeader() {
 
     return (
         <header className="sticky top-0 z-40 border-b border-line bg-panel/90 backdrop-blur">
-            <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-                <a href="/" className="flex min-w-0 items-center gap-2.5" aria-label={t('app.name')}>
+            <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+                {/* <a href="/" className="flex min-w-0 items-center gap-2.5" aria-label={t('app.name')}>
                     <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent font-khmer text-lg font-bold text-white">ក</span>
                     <span className="truncate font-head text-base font-bold">{t('app.name')}</span>
-                </a>
+                </a> */}
+                <Logo />
 
                 {/* desktop menu */}
-                <nav className="hidden items-center gap-1 rounded-full border border-line bg-page/70 p-1 md:flex">
+                <nav className="hidden items-center gap-1 rounded-full p-1 md:flex">
                     {LINKS.map((l) => (
                         <a key={l.href} href={l.href} aria-current={active === l.href ? 'location' : undefined}
                            className={linkCls(active === l.href)}>
@@ -79,7 +81,7 @@ export default function HomeHeader() {
                 <div className="flex items-center gap-2 sm:gap-3">
                     <StylePicker value={style} onChange={setStyle} />
                     <LanguageSelect />
-                    <a href="/sign-in"
+                    <a href="/react-tsx/sign-in"
                        className="hidden rounded-lg border border-line px-3 py-2 text-sm font-medium transition-colors hover:border-accent hover:text-accent sm:block">
                         {t('home.login')}
                     </a>
@@ -107,13 +109,9 @@ export default function HomeHeader() {
                             </a>
                         ))}
                         <div className="mt-2 grid grid-cols-2 gap-2 sm:hidden">
-                            <a href="/sign-in"
+                            <a href="/react-tsx/sign-in"
                                className="rounded-lg border border-line px-3 py-2 text-center text-sm font-medium hover:border-accent hover:text-accent">
                                 {t('home.login')}
-                            </a>
-                            <a href="/sign-up"
-                               className="rounded-lg bg-accent px-3 py-2 text-center text-sm font-semibold text-white">
-                                {t('home.register')}
                             </a>
                         </div>
                     </div>

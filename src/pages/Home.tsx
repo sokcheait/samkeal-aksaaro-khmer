@@ -5,8 +5,10 @@ import ApiFlow from './ApiFlow';
 import HomeHeader from './HomeHeader';
 import DocumentScan from '../components/ui/DocumentScan';
 import QuickStart from '../components/ui/QuickStart';
+import Logo from "../components/common/Logo";
 
-// Used for real requests. Empty = same origin, so the Vite proxy (dev) or vercel.json (prod) handles it.
+// Used for real requests. Empty = same origin (the Vite proxy handles it in development).
+// In production the frontend is static files, so set VITE_API_URL to the API's address when you build it.
 const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').replace(/\/+$/, '');
 // Only shown in the curl example.
 const API_SHOWN = API_BASE || window.location.origin;
@@ -28,6 +30,8 @@ const FEATURES: { title: Key; text: Key; icon: string }[] = [
     { title: 'home.f1.title', text: 'home.f1.text', icon: 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM8 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM5 16c.6-1.6 5.4-1.6 6 0M14 10h4M14 14h4' },
     // f2: passport
     { title: 'home.f2.title', text: 'home.f2.text', icon: 'M6 2h12a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM8 9h8M12 5c-2 2-2 6 0 8M12 5c2 2 2 6 0 8M9 18h6' },
+    // f7: face compare (placed next to the two scanners)
+    { title: 'home.f7.title', text: 'home.f7.text', icon: 'M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM8.5 17c.7-1.6 2-2.3 3.5-2.3s2.8.7 3.5 2.3' },
     // f3: security
     { title: 'home.f3.title', text: 'home.f3.text', icon: 'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11ZM9 12l2 2 4-4' },
     // f4: crop and straighten
@@ -43,10 +47,11 @@ const STEPS: Key[] = ['home.s1', 'home.s2', 'home.s3'];
 const ENDPOINT_LIST: { method: 'GET' | 'POST'; path: string; desc: Key }[] = [
     { method: 'POST', path: '/api/id-card-ocr',  desc: 'home.ep.id' },
     { method: 'POST', path: '/api/passport-ocr', desc: 'home.ep.passport' },
+    { method: 'POST', path: '/api/face-compare', desc: 'home.ep.face' },
     { method: 'GET',  path: '/api/health',   desc: 'home.ep.health' },
 ];
 
-const INFO: Key[] = ['home.i1', 'home.i2', 'home.i3'];
+const INFO: Key[] = ['home.i1', 'home.i2', 'home.i3', 'home.i5'];
 
 const card = 'rounded-2xl border border-line bg-panel';
 const primaryBtn = 'rounded-xl bg-accent px-6 py-3 font-semibold text-white shadow-lg shadow-accent/25 transition hover:-translate-y-0.5 hover:opacity-95 active:translate-y-0';
@@ -70,8 +75,7 @@ function HomeFooter() {
             <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:grid-cols-[2fr_1fr_1fr] sm:px-6">
                 <div>
                     <div className="flex items-center gap-2.5">
-                        <span className="grid size-9 place-items-center rounded-lg bg-accent font-khmer text-lg font-bold text-white">ក</span>
-                        <span className="font-head text-base font-bold">{t('app.name')}</span>
+                        <Logo/>
                     </div>
                     <p className="mt-3 max-w-sm text-sm leading-7 text-muted">{t('home.intro')}</p>
                 </div>
@@ -141,15 +145,14 @@ export default function Home() {
     return (
         <div id="top" className="flex min-h-dvh flex-col bg-page">
             <HomeHeader />
-            <main className="mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6">
+            <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6">
                 {/* Hero */}
                 <section className="relative isolate grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-2">
                     {/* faint grid behind everything */}
                     <div
                         aria-hidden="true"
-                        className="absolute inset-0 -z-20 opacity-50 [background-size:36px_36px]
-                                [background-image:linear-gradient(to_right,var(--color-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-line)_1px,transparent_1px)]
-                                [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]"
+                        className="absolute inset-0 -z-20 opacity-50 bg-size-[36px_36px]
+                                [background-image:linear-gradient(to_right,var(--color-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-line)_1px,transparent_1px)]` can be written as `bg-[linear-gradient(to_right,var(--color-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-line)_1px,transparent_1px)]"
                     />
 
                     <div className="text-center lg:text-left">

@@ -10,6 +10,7 @@ import MainLayout from './layouts/MainLayout';
 import AppRoutes from './routes/AppRoutes';
 import { Button } from './components/ui/primitives';
 import Loading from './components/ui/Loading';
+import { withBase, stripBase } from './lib/base';
 
 const AUTH_PAGES = ['/sign-in', '/sign-up'];
 const norm = (p: string) => p.replace(/\/+$/, '') || '/';   // '' becomes '/'
@@ -20,23 +21,24 @@ export default function App() {
     const { copied, copy } = useCopy();
     const [style, setStyle] = useStyle();
 
-    const [path, setPath] = useState(location.pathname);
+    // path without the deploy base: '/react-js/sign-in' -> '/sign-in'
+    const [path, setPath] = useState(stripBase(location.pathname));
 
     // keep `path` in sync with back/forward and with go() below
     useEffect(() => {
-        const sync = () => setPath(location.pathname);
+        const sync = () => setPath(stripBase(location.pathname));
         window.addEventListener('popstate', sync);
         return () => window.removeEventListener('popstate', sync);
     }, []);
 
     useEffect(() => {
         if (auth.checking) return;
-        const pages = ['/dashboard','users', ...ENDPOINTS.map((e) => '/' + e.id)];
+        const pages = ['/dashboard', '/users', ...ENDPOINTS.map((e) => '/' + e.id)];
         const go = (url: string) => {
-            window.history.replaceState(null, '', url);
+            window.history.replaceState(null, '', withBase(url));   // '/sign-in' -> '/react-js/sign-in'
             window.dispatchEvent(new PopStateEvent('popstate'));   // updates useRoute and `path`
         };
-        const here = norm(location.pathname);
+        const here = norm(stripBase(location.pathname));
         const isAuthPage = AUTH_PAGES.includes(here);
 
         if (!auth.user && here !== '/' && !isAuthPage) {

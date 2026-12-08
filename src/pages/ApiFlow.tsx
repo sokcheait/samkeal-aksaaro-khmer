@@ -6,6 +6,17 @@ const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').re
 const STEP_MS = 1400;     // speed of the animation
 const HEALTH_MS = 10000;  // how often the real API is checked
 
+// Face compare is shown here as one more tab. It is kept in this file, not in ENDPOINTS, because other
+// parts of the app build their curl examples from ENDPOINTS with a single "image" file, and face compare takes two.
+const FACE_FLOW = {
+    id: 'face-compare',
+    name: 'Face Compare',
+    method: 'POST',
+    path: '/api/face-compare',
+    steps: ['Upload 2 images', 'Find the faces', 'Compare', 'Match score'],
+};
+const FLOW = [...ENDPOINTS, FACE_FLOW];
+
 const ICONS = {
     send: 'M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z',
     upload: 'M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9M12 20v-8M9 15l3-3 3 3',
@@ -71,7 +82,7 @@ export default function ApiFlow() {
     const [step, setStep] = useState(0);
     const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-    const endpoint = ENDPOINTS[endpointIndex];
+    const endpoint = FLOW[endpointIndex];
     const steps = ['Request', ...(endpoint.steps ?? []), 'Response'];
 
     // loops forever: after the last step it starts again
@@ -103,7 +114,7 @@ export default function ApiFlow() {
             <div className="mt-5 overflow-hidden rounded-3xl border border-line bg-panel shadow-xl shadow-accent/10">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-3">
                     <div className="flex flex-wrap gap-2">
-                        {ENDPOINTS.map((e, i) => (
+                        {FLOW.map((e, i) => (
                             <button key={e.id} type="button" aria-pressed={i === endpointIndex}
                                     onClick={() => { setEndpointIndex(i); setStep(0); }}
                                     className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${

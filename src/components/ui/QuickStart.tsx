@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useT, type Key } from '../../hooks/i18n';
 import { useCopy } from '../../hooks/util';
 
@@ -5,9 +6,195 @@ import { useCopy } from '../../hooks/util';
 const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').replace(/\/+$/, '');
 const API_SHOWN = API_BASE || window.location.origin;
 
-const CURL = `curl -X POST ${API_SHOWN}/api/id-card-ocr \\
+const URL_ID = `${API_SHOWN}/api/id-card-ocr`;
+
+type LangId = 'curl' | 'react' | 'vue' | 'angular' | 'svelte' | 'solid';
+
+const CURL = `curl -X POST ${URL_ID} \\
     -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \\
     -F "image=@id-card.jpg"`;
+
+const REACT = `import { useState } from 'react';
+
+const API_URL = '${URL_ID}';
+const TOKEN = 'YOUR_ACCESS_TOKEN';
+
+export default function IdCardOcr() {
+    const [result, setResult] = useState<unknown>(null);
+    const [busy, setBusy] = useState(false);
+
+    async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const body = new FormData();
+        body.append('image', file);
+
+        setBusy(true);
+        try {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                headers: { Authorization: 'Bearer ' + TOKEN },
+                body,
+            });
+            setResult(await res.json());
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    return (
+        <div>
+            <input type="file" accept="image/*" onChange={onPick} />
+            {busy && <p>Reading...</p>}
+            {result && <pre>{JSON.stringify(result, null, 2)}</pre>}
+        </div>
+    );
+}`;
+
+const VUE = `<script setup lang="ts">
+import { ref } from 'vue';
+
+const API_URL = '${URL_ID}';
+const TOKEN = 'YOUR_ACCESS_TOKEN';
+
+const result = ref<unknown>(null);
+const busy = ref(false);
+
+async function onPick(e: Event) {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const body = new FormData();
+    body.append('image', file);
+
+    busy.value = true;
+    try {
+        const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + TOKEN },
+            body,
+        });
+        result.value = await res.json();
+    } finally {
+        busy.value = false;
+    }
+}
+</script>
+
+<template>
+    <input type="file" accept="image/*" @change="onPick" />
+    <p v-if="busy">Reading...</p>
+    <pre v-if="result">{{ JSON.stringify(result, null, 2) }}</pre>
+</template>`;
+
+const ANGULAR = `import { Component, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';   // add provideHttpClient() in app.config.ts
+
+@Component({
+    selector: 'app-id-card-ocr',
+    standalone: true,
+    template: \`
+        <input type="file" accept="image/*" (change)="onPick($event)" />
+        @if (busy()) { <p>Reading...</p> }
+        @if (result()) { <pre>{{ result() | json }}</pre> }
+    \`,
+})
+export class IdCardOcrComponent {
+    private http = inject(HttpClient);
+    result = signal<unknown>(null);
+    busy = signal(false);
+
+    onPick(e: Event) {
+        const file = (e.target as HTMLInputElement).files?.[0];
+        if (!file) return;
+        const body = new FormData();
+        body.append('image', file);
+
+        this.busy.set(true);
+        this.http.post('${URL_ID}', body, {
+            headers: { Authorization: 'Bearer YOUR_ACCESS_TOKEN' },
+        }).subscribe({
+            next: (r) => { this.result.set(r); this.busy.set(false); },
+            error: () => this.busy.set(false),
+        });
+    }
+}`;
+
+const SVELTE = `<script lang="ts">
+    const API_URL = '${URL_ID}';
+    const TOKEN = 'YOUR_ACCESS_TOKEN';
+
+    let result = $state<unknown>(null);
+    let busy = $state(false);
+
+    async function onPick(e: Event) {
+        const file = (e.target as HTMLInputElement).files?.[0];
+        if (!file) return;
+        const body = new FormData();
+        body.append('image', file);
+
+        busy = true;
+        try {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                headers: { Authorization: 'Bearer ' + TOKEN },
+                body,
+            });
+            result = await res.json();
+        } finally {
+            busy = false;
+        }
+    }
+</script>
+
+<input type="file" accept="image/*" onchange={onPick} />
+{#if busy}<p>Reading...</p>{/if}
+{#if result}<pre>{JSON.stringify(result, null, 2)}</pre>{/if}`;
+
+const SOLID = `import { createSignal, Show } from 'solid-js';
+
+const API_URL = '${URL_ID}';
+const TOKEN = 'YOUR_ACCESS_TOKEN';
+
+export default function IdCardOcr() {
+    const [result, setResult] = createSignal<unknown>(null);
+    const [busy, setBusy] = createSignal(false);
+
+    async function onPick(e: Event & { currentTarget: HTMLInputElement }) {
+        const file = e.currentTarget.files?.[0];
+        if (!file) return;
+        const body = new FormData();
+        body.append('image', file);
+
+        setBusy(true);
+        try {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                headers: { Authorization: 'Bearer ' + TOKEN },
+                body,
+            });
+            setResult(await res.json());
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    return (
+        <div>
+            <input type="file" accept="image/*" onChange={onPick} />
+            <Show when={busy()}><p>Reading...</p></Show>
+            <Show when={result()}><pre>{JSON.stringify(result(), null, 2)}</pre></Show>
+        </div>
+    );
+}`;
+
+const LANGS: { id: LangId; label: string; file: string; code: string }[] = [
+    { id: 'curl',    label: 'cURL',    file: 'terminal',                 code: CURL },
+    { id: 'react',   label: 'React',   file: 'IdCardOcr.tsx',            code: REACT },
+    { id: 'vue',     label: 'Vue.js',  file: 'IdCardOcr.vue',            code: VUE },
+    { id: 'angular', label: 'Angular', file: 'id-card-ocr.component.ts', code: ANGULAR },
+    { id: 'svelte',  label: 'Svelte',  file: 'IdCardOcr.svelte',         code: SVELTE },
+    { id: 'solid',   label: 'Solid',   file: 'IdCardOcr.tsx',            code: SOLID },
+];
 
 const STEPS: Key[] = ['home.s1', 'home.s2', 'home.s3'];
 
@@ -33,27 +220,41 @@ function Icon({ d, className = 'size-5', sw = 1.8 }: { d: string; className?: st
     );
 }
 
-// colors one curl token (this is a dark terminal, so the colors are fixed)
-function tokenClass(tok: string): string {
-    if (tok === 'curl') return 'font-semibold text-emerald-400';
-    if (/^-[A-Za-z]$/.test(tok)) return 'text-amber-300';
-    if (tok.startsWith('"')) return 'text-sky-300';
-    if (/^https?:\/\//.test(tok)) return 'text-violet-300';
-    if (tok === '\\') return 'text-slate-500';
+const KEYWORDS = new Set([
+    'import', 'from', 'export', 'default', 'const', 'let', 'function', 'async', 'await', 'return',
+    'if', 'new', 'try', 'finally', 'class', 'type',
+]);
+
+// colors one token (this is a dark terminal, so the colors are fixed)
+function tokenClass(tok: string, curl: boolean): string {
+    if (curl) {
+        if (tok === 'curl') return 'font-semibold text-emerald-400';
+        if (/^-[A-Za-z]$/.test(tok)) return 'text-amber-300';
+        if (tok.startsWith('"')) return 'text-sky-300';
+        if (/^https?:\/\//.test(tok)) return 'text-violet-300';
+        if (tok === '\\') return 'text-slate-500';
+        return 'text-slate-200';
+    }
+    if (tok.startsWith('//')) return 'text-slate-500 italic';
+    if (/^['"`]/.test(tok)) return 'text-sky-300';
+    if (KEYWORDS.has(tok)) return 'text-violet-300';
+    if (/^[A-Z]\w*$/.test(tok)) return 'text-emerald-300';
+    if (/^\d+$/.test(tok)) return 'text-amber-300';
+    if (/^[<>/{}()[\];:=.,!?|&@#$]+$/.test(tok)) return 'text-slate-400';
     return 'text-slate-200';
 }
 
-function CurlCode({ code }: { code: string }) {
+function Code({ code, curl }: { code: string; curl: boolean }) {
     return (
         <>
             {code.split('\n').map((line, li) => (
                 <div key={li} className="flex">
                     <span aria-hidden="true" className="w-6 shrink-0 select-none text-slate-600">
-                        {li === 0 ? '$' : ''}
+                        {curl && li === 0 ? '$' : ''}
                     </span>
                     <span className="whitespace-pre">
-                        {(line.match(/"[^"]*"|\s+|\S+/g) ?? []).map((tok, i) => (
-                            <span key={i} className={tokenClass(tok)}>{tok}</span>
+                        {(line.match(/\/\/.*|"[^"]*"|'[^']*'|\s+|\w+|./g) ?? []).map((tok, i) => (
+                            <span key={i} className={tokenClass(tok, curl)}>{tok}</span>
                         ))}
                     </span>
                 </div>
@@ -65,7 +266,9 @@ function CurlCode({ code }: { code: string }) {
 export default function QuickStart() {
     const t = useT();
     const { copied, copy } = useCopy();
-    const isCopied = copied === 'curl';
+    const [lang, setLang] = useState<LangId>('curl');
+    const current = LANGS.find((l) => l.id === lang) ?? LANGS[0];
+    const isCopied = copied === current.id;
 
     return (
         <section id="start" className="scroll-mt-16 pb-16">
@@ -121,12 +324,12 @@ export default function QuickStart() {
                                 <span className="size-3 rounded-full bg-amber-300/80" />
                                 <span className="size-3 rounded-full bg-emerald-400/80" />
                             </div>
-                            <span className="text-sm text-slate-400">{t('home.curl')}</span>
+                            <span className="text-sm text-slate-400">{current.id === 'curl' ? t('home.curl') : current.file}</span>
                         </div>
 
                         <button
                             type="button"
-                            onClick={() => copy(CURL, 'curl')}
+                            onClick={() => copy(current.code, current.id)}
                             aria-live="polite"
                             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition active:scale-95 ${
                                 isCopied
@@ -138,8 +341,27 @@ export default function QuickStart() {
                         </button>
                     </div>
 
-                    <pre className="overflow-x-auto p-5 font-code text-sm leading-7">
-                        <CurlCode code={CURL} />
+                    <div role="tablist" aria-label="Language"
+                         className="flex gap-1 overflow-x-auto border-b border-white/10 px-3 pt-2">
+                        {LANGS.map((l) => (
+                            <button
+                                key={l.id}
+                                type="button"
+                                role="tab"
+                                aria-selected={l.id === lang}
+                                onClick={() => setLang(l.id)}
+                                className={`shrink-0 rounded-t-lg border-b-2 px-3.5 py-2 text-sm font-medium transition ${
+                                    l.id === lang
+                                        ? 'border-accent bg-white/5 text-white'
+                                        : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                            >
+                                {l.label}
+                            </button>
+                        ))}
+                    </div>
+
+                    <pre className="max-h-128 overflow-auto p-5 font-code text-sm leading-7">
+                        <Code code={current.code} curl={current.id === 'curl'} />
                     </pre>
                 </div>
             </div>

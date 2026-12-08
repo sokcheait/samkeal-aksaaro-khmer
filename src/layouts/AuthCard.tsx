@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useT, type Key } from '../hooks/i18n';
+import { withBase } from '../lib/base';
 
 const POINTS = [
     { title: 'register.p1.title', text: 'register.p1.text' },
@@ -82,8 +83,8 @@ export default function AuthCard({ headline, intro, children }: Props) {
                 <div className="auth-pop relative grid place-items-center">
                     <span aria-hidden="true" className="auth-ring absolute inset-6 rounded-full border-2 border-accent/40" />
                     <span aria-hidden="true" className="auth-ring absolute inset-6 rounded-full border-2 border-accent/30" style={delay(1.7)} />
-                    <img src="/Reset_password-amico.png" alt="" aria-hidden="true"
-                         className="auth-float relative h-40 w-40 object-contain drop-shadow-lg md:h-40 md:w-40 [@media(min-height:820px)]:md:h-56 [@media(min-height:820px)]:md:w-56" />
+                    <img src={withBase('/images/reset-password-amico.png')} alt="" aria-hidden="true"
+                        className="auth-float relative h-40 w-40 object-contain drop-shadow-lg md:h-40 md:w-40 [@media(min-height:820px)]:md:h-56 [@media(min-height:820px)]:md:w-56" />
                     <span aria-hidden="true" className="auth-shadow absolute -bottom-1 h-3 w-24 rounded-full bg-black blur-md" />
                 </div>
 

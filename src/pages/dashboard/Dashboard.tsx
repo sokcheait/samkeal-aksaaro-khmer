@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/ui/primitives';
+import { useLang, useT } from '../../hooks/i18n'; // the path of your i18n file (the one that exports useT)
+import type { Key } from '../../hooks/i18n';
 
 // empty in development (the Vite proxy handles /api); set VITE_API_URL for the deployed site
 const API_URL = ((import.meta as unknown as { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL ?? '').replace(/\/$/, '');
@@ -12,13 +14,13 @@ type State = 'checking' | 'ok' | 'down';
 interface Check {
     state: State;
     ms: number | null;     // how long the request took
-    detail?: string;       // short reason when it is down
+    detail?: string;       // 'connect' when the server could not be reached, otherwise e.g. 'HTTP 500'
 }
 
 const CHECKS = [
-    { key: 'api', label: 'API', path: '/api/health' },
-    { key: 'db', label: 'Database', path: '/api/ready' },
-] as const;
+    { key: 'api', label: 'dash.api', path: '/api/health' },
+    { key: 'db', label: 'dash.database', path: '/api/ready' },
+] as const satisfies readonly { key: string; label: Key; path: string }[];
 type CheckKey = (typeof CHECKS)[number]['key'];
 
 const initial: Record<CheckKey, Check> = {
@@ -33,7 +35,7 @@ async function ping(path: string, signal: AbortSignal): Promise<Check> {
         const ms = Math.round(performance.now() - t0);
         return r.ok ? { state: 'ok', ms } : { state: 'down', ms, detail: `HTTP ${r.status}` };
     } catch {
-        return { state: 'down', ms: null, detail: 'Cannot connect' };
+        return { state: 'down', ms: null, detail: 'connect' };
     }
 }
 
@@ -44,11 +46,11 @@ function Icon({ children, className = 'size-7' }: { children: ReactNode; classNa
     );
 }
 
-const TOOLS: { to: string; title: string; desc: string; icon: ReactNode }[] = [
+const TOOLS: { to: string; title: Key; text: Key; icon: ReactNode }[] = [
     {
         to: '/id-card',
-        title: 'ID Card OCR',
-        desc: 'Read the name, ID number, dates and address from a Cambodian ID card photo.',
+        title: 'dash.id.title',
+        text: 'dash.id.text',
         icon: (
             <Icon>
                 <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -59,8 +61,8 @@ const TOOLS: { to: string; title: string; desc: string; icon: ReactNode }[] = [
     },
     {
         to: '/passport',
-        title: 'Passport OCR',
-        desc: 'Read the data page of a passport, including the two lines at the bottom (MRZ).',
+        title: 'dash.passport.title',
+        text: 'dash.passport.text',
         icon: (
             <Icon>
                 <rect x="5" y="3" width="14" height="18" rx="2" />
@@ -71,8 +73,8 @@ const TOOLS: { to: string; title: string; desc: string; icon: ReactNode }[] = [
     },
     {
         to: '/face-compare',
-        title: 'Face Compare',
-        desc: 'Check whether the face on an ID card matches a selfie.',
+        title: 'dash.face.title',
+        text: 'dash.face.text',
         icon: (
             <Icon>
                 <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" />
@@ -83,22 +85,19 @@ const TOOLS: { to: string; title: string; desc: string; icon: ReactNode }[] = [
     },
 ];
 
-const TIPS = [
-    'Lay the card flat in even light. Avoid glare and shadows across the text.',
-    'Fill the frame with the card, but keep all four corners in view.',
-    'Check the result by eye: Khmer text can contain small reading mistakes.',
-    'Photos are only processed to read them and are not saved.',
-];
+const TIPS: Key[] = ['dash.tip1', 'dash.tip2', 'dash.tip3', 'dash.tip4'];
 
-function StatusPill({ label, check }: { label: string; check: Check }) {
+function StatusPill({ label, check, t }: { label: string; check: Check; t: (k: Key) => string }) {
     const dot =
         check.state === 'ok' ? 'bg-emerald-500' : check.state === 'down' ? 'bg-bad' : 'animate-pulse bg-amber-500';
     const text =
         check.state === 'checking'
-            ? 'Checking…'
+            ? t('dash.checking')
             : check.state === 'ok'
-              ? `Online${check.ms !== null ? ` · ${check.ms} ms` : ''}`
-              : check.detail ?? 'Offline';
+              ? `${t('dash.online')}${check.ms !== null ? ` · ${check.ms} ms` : ''}`
+              : check.detail === 'connect'
+                ? t('dash.cannotConnect')
+                : check.detail ?? t('dash.offline');
     return (
         <div className="flex items-center gap-3 rounded-xl border border-line bg-page px-3 py-2.5">
             <span className={`size-2.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
@@ -111,6 +110,9 @@ function StatusPill({ label, check }: { label: string; check: Check }) {
 }
 
 export default function Dashboard() {
+    const t = useT();
+    const [lang] = useLang();
+
     const [checks, setChecks] = useState<Record<CheckKey, Check>>(initial);
     const [checkedAt, setCheckedAt] = useState<Date | null>(null);
     const [busy, setBusy] = useState(false);
@@ -145,26 +147,28 @@ export default function Dashboard() {
 
     const allOk = CHECKS.every((c) => checks[c.key].state === 'ok');
     const anyDown = CHECKS.some((c) => checks[c.key].state === 'down');
+    const km = lang === 'km';
 
     return (
-        <div className="space-y-6">
+        // font-khmer: the Khmer font your other pages use for Khmer text
+        <div className={`space-y-6 ${km ? 'font-khmer' : ''}`}>
             <div>
-                <h2 className="font-head text-2xl font-bold">Dashboard</h2>
-                <p className="text-sm text-muted">Choose a tool to scan a document or compare faces.</p>
+                <h2 className="font-head text-2xl font-bold">{t('dash.title')}</h2>
+                <p className="text-sm text-muted">{t('dash.subtitle')}</p>
             </div>
 
             {/* tools */}
-            <section aria-label="Tools" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {TOOLS.map((t) => (
-                    <Link key={t.to} to={t.to}
+            <section aria-label={t('dash.title')} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {TOOLS.map((tool) => (
+                    <Link key={tool.to} to={tool.to}
                           className="group flex flex-col gap-4 rounded-3xl border border-line bg-panel p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-accent hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-                        <span className="grid size-12 place-items-center rounded-2xl bg-accent-soft text-accent">{t.icon}</span>
+                        <span className="grid size-12 place-items-center rounded-2xl bg-accent-soft text-accent">{tool.icon}</span>
                         <div className="min-w-0 flex-1">
-                            <h3 className="font-head text-lg font-semibold">{t.title}</h3>
-                            <p className="mt-1 text-sm text-muted">{t.desc}</p>
+                            <h3 className="font-head text-lg font-semibold">{t(tool.title)}</h3>
+                            <p className="mt-1 text-sm text-muted">{t(tool.text)}</p>
                         </div>
                         <span className="inline-flex items-center gap-1.5 text-sm font-medium text-accent">
-                            Open
+                            {t('dash.open')}
                             <Icon className="size-4 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none">
                                 <path d="M5 12h14M13 6l6 6-6 6" />
                             </Icon>
@@ -175,43 +179,43 @@ export default function Dashboard() {
 
             <div className="grid gap-4 lg:grid-cols-2">
                 {/* service status */}
-                <section aria-label="Service status" className="space-y-3 rounded-3xl border border-line bg-panel p-5 shadow-sm">
+                <section aria-label={t('dash.status.title')} className="space-y-3 rounded-3xl border border-line bg-panel p-5 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
                         <div>
-                            <h3 className="font-head text-lg font-semibold">Service status</h3>
+                            <h3 className="font-head text-lg font-semibold">{t('dash.status.title')}</h3>
                             <p aria-live="polite" className={`text-xs ${anyDown ? 'text-bad' : 'text-muted'}`}>
-                                {anyDown
-                                    ? 'Something is not responding. Try again in a moment.'
-                                    : allOk
-                                      ? 'Everything is running.'
-                                      : 'Checking the services…'}
+                                {anyDown ? t('dash.status.down') : allOk ? t('dash.status.ok') : t('dash.status.checking')}
                             </p>
                         </div>
                         <Button onClick={refresh} disabled={busy} className="h-8 shrink-0 text-xs">
-                            {busy ? 'Checking…' : 'Refresh'}
+                            {busy ? t('dash.checking') : t('dash.refresh')}
                         </Button>
                     </div>
 
                     <div className="grid gap-2 sm:grid-cols-2">
-                        {CHECKS.map((c) => <StatusPill key={c.key} label={c.label} check={checks[c.key]} />)}
+                        {CHECKS.map((c) => (
+                            <StatusPill key={c.key} label={t(c.label)} check={checks[c.key]} t={t} />
+                        ))}
                     </div>
 
                     <p className="text-xs text-muted">
-                        {checkedAt ? `Last checked ${checkedAt.toLocaleTimeString()}. ` : ''}
-                        Updates every 30 seconds. The first request after a quiet period can take longer while the models load.
+                        {checkedAt
+                            ? `${t('dash.lastChecked')} ${checkedAt.toLocaleTimeString(km ? 'km-KH' : undefined)}${km ? '។' : '.'} `
+                            : ''}
+                        {t('dash.statusNote')}
                     </p>
                 </section>
 
                 {/* tips */}
-                <section aria-label="Tips for good results" className="space-y-3 rounded-3xl border border-line bg-panel p-5 shadow-sm">
-                    <h3 className="font-head text-lg font-semibold">Tips for good results</h3>
+                <section aria-label={t('dash.tips.title')} className="space-y-3 rounded-3xl border border-line bg-panel p-5 shadow-sm">
+                    <h3 className="font-head text-lg font-semibold">{t('dash.tips.title')}</h3>
                     <ul className="space-y-2.5">
-                        {TIPS.map((tip) => (
-                            <li key={tip} className="flex items-start gap-3 text-sm">
+                        {TIPS.map((k) => (
+                            <li key={k} className="flex items-start gap-3 text-sm">
                                 <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
                                     <Icon className="size-3.5"><path d="m5 12 5 5 9-10" /></Icon>
                                 </span>
-                                <span>{tip}</span>
+                                <span>{t(k)}</span>
                             </li>
                         ))}
                     </ul>

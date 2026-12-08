@@ -7,6 +7,35 @@ export const LANGS: { id: Lang; label: string }[] = [
 ];
 
 const en = {
+    // dashboard
+    'dash.title': 'Dashboard',
+    'dash.subtitle': 'Choose a tool to scan a document or compare faces.',
+    'dash.open': 'Open',
+    'dash.id.title': 'ID Card OCR',
+    'dash.id.text': 'Read the name, ID number, dates and address from a Cambodian ID card photo.',
+    'dash.passport.title': 'Passport OCR',
+    'dash.passport.text': 'Read the data page of a passport, including the two lines at the bottom (MRZ).',
+    'dash.face.title': 'Face Compare',
+    'dash.face.text': 'Check whether the face on an ID card matches a selfie.',
+    'dash.status.title': 'Service status',
+    'dash.status.checking': 'Checking the services…',
+    'dash.status.ok': 'Everything is running.',
+    'dash.status.down': 'Something is not responding. Try again in a moment.',
+    'dash.refresh': 'Refresh',
+    'dash.checking': 'Checking…',
+    'dash.online': 'Online',
+    'dash.offline': 'Offline',
+    'dash.cannotConnect': 'Cannot connect',
+    'dash.api': 'API',
+    'dash.database': 'Database',
+    'dash.lastChecked': 'Last checked',
+    'dash.statusNote': 'Updates every 30 seconds. The first request after a quiet period can take longer while the models load.',
+    'dash.tips.title': 'Tips for good results',
+    'dash.tip1': 'Lay the card flat in even light. Avoid glare and shadows across the text.',
+    'dash.tip2': 'Fill the frame with the card, but keep all four corners in view.',
+    'dash.tip3': 'Check the result by eye: Khmer text can contain small reading mistakes.',
+    'dash.tip4': 'Photos are only processed to read them and are not saved.',
+
     'app.name': 'Khmer OCR',
     'header.lang': 'Language',
 
@@ -95,6 +124,12 @@ const en = {
     'home.f5.text': 'Splits ID card addresses into village, commune, district and province. Please check the results.',
     'home.f6.title': 'Wrong Document Check',
     'home.f6.text': 'If an image is not recognized as an ID card or passport, you are asked to upload another one.',
+    // home: face compare
+    'home.f7.title': 'Face Compare',
+    'home.f7.text': 'Compares the face on an ID card with a selfie and tells you whether they match. Photos are not saved.',
+    'home.ep.face': 'Compare an ID card face with a selfie',
+    'home.i5': 'Face compare checks that two faces look alike. It does not check that the selfie shows a live person.',
+
     'home.start': 'Get started',
     'home.step': 'Step',
     'home.s1': 'Create an account or sign in to get an API key.',
@@ -170,6 +205,35 @@ const en = {
 export type Key = keyof typeof en;
 
 const km: Record<Key, string> = {
+    // dashboard
+    'dash.title': 'ផ្ទាំងគ្រប់គ្រង',
+    'dash.subtitle': 'ជ្រើសរើសឧបករណ៍ដើម្បីស្កេនឯកសារ ឬប្រៀបធៀបមុខ។',
+    'dash.open': 'បើក',
+    'dash.id.title': 'ស្កេនអត្តសញ្ញាណប័ណ្ណ',
+    'dash.id.text': 'អានគោត្តនាម-នាម លេខអត្តសញ្ញាណ កាលបរិច្ឆេទ និងអាសយដ្ឋាន ពីរូបថតអត្តសញ្ញាណប័ណ្ណខ្មែរ។',
+    'dash.passport.title': 'ស្កេនលិខិតឆ្លងដែន',
+    'dash.passport.text': 'អានទំព័រទិន្នន័យនៃលិខិតឆ្លងដែន រួមទាំងពីរបន្ទាត់នៅខាងក្រោម (MRZ)។',
+    'dash.face.title': 'ប្រៀបធៀបមុខ',
+    'dash.face.text': 'ពិនិត្យថាតើមុខលើអត្តសញ្ញាណប័ណ្ណដូចនឹងរូបសែលហ្វីឬទេ។',
+    'dash.status.title': 'ស្ថានភាពសេវាកម្ម',
+    'dash.status.checking': 'កំពុងពិនិត្យសេវាកម្ម…',
+    'dash.status.ok': 'អ្វីៗដំណើរការធម្មតា។',
+    'dash.status.down': 'មានសេវាកម្មមួយមិនឆ្លើយតប។ សូមព្យាយាមម្តងទៀតបន្តិចក្រោយ។',
+    'dash.refresh': 'ពិនិត្យឡើងវិញ',
+    'dash.checking': 'កំពុងពិនិត្យ…',
+    'dash.online': 'ដំណើរការ',
+    'dash.offline': 'មិនដំណើរការ',
+    'dash.cannotConnect': 'មិនអាចតភ្ជាប់បាន',
+    'dash.api': 'API',
+    'dash.database': 'មូលដ្ឋានទិន្នន័យ',
+    'dash.lastChecked': 'ពិនិត្យចុងក្រោយ',
+    'dash.statusNote': 'ធ្វើបច្ចុប្បន្នភាពរៀងរាល់ ៣០ វិនាទី។ សំណើដំបូងក្រោយពេលស្ងាត់មួយរយៈអាចយឺតជាងធម្មតា ព្រោះម៉ូដែលកំពុងផ្ទុក។',
+    'dash.tips.title': 'គន្លឹះសម្រាប់លទ្ធផលល្អ',
+    'dash.tip1': 'ដាក់ប័ណ្ណឱ្យរាបស្មើ ក្រោមពន្លឺស្មើគ្នា ហើយជៀសវាងពន្លឺឆ្លុះ និងស្រមោលលើអក្សរ។',
+    'dash.tip2': 'ថតឱ្យប័ណ្ណពេញស៊ុម ប៉ុន្តែត្រូវឱ្យឃើញជ្រុងទាំងបួន។',
+    'dash.tip3': 'សូមពិនិត្យលទ្ធផលដោយភ្នែក ព្រោះអក្សរខ្មែរអាចមានកំហុសតូចៗ។',
+    'dash.tip4': 'រូបថតត្រូវបានប្រើតែដើម្បីអានប៉ុណ្ណោះ ហើយមិនត្រូវបានរក្សាទុកទេ។',
+    
     'app.name': 'សម្គាល់អក្សរខ្មែរ',
     'header.lang': 'ភាសា',
 
@@ -258,6 +322,12 @@ const km: Record<Key, string> = {
     'home.f5.text': 'បំបែកអាសយដ្ឋានលើអត្តសញ្ញាណប័ណ្ណជា ភូមិ ឃុំ ស្រុក និងខេត្ត។ សូមពិនិត្យលទ្ធផលឡើងវិញ។',
     'home.f6.title': 'ពិនិត្យប្រភេទឯកសារ',
     'home.f6.text': 'បើរូបភាពមិនត្រូវបានស្គាល់ថាជាអត្តសញ្ញាណប័ណ្ណ ឬលិខិតឆ្លងដែន ប្រព័ន្ធនឹងស្នើឱ្យផ្ទុករូបផ្សេង។',
+    // home: face compare
+    'home.f7.title': 'ប្រៀបធៀបមុខ',
+    'home.f7.text': 'ប្រៀបធៀបមុខលើអត្តសញ្ញាណប័ណ្ណជាមួយរូបសែលហ្វី ហើយប្រាប់ថាតើដូចគ្នាឬអត់។ រូបថតមិនត្រូវបានរក្សាទុកទេ។',
+    'home.ep.face': 'ប្រៀបធៀបមុខលើអត្តសញ្ញាណប័ណ្ណជាមួយរូបសែលហ្វី',
+    'home.i5': 'ការប្រៀបធៀបមុខពិនិត្យថាមុខពីរមើលទៅដូចគ្នាឬអត់ ប៉ុន្តែមិនពិនិត្យថារូបសែលហ្វីជារូបមនុស្សពិតប្រាកដទេ។',
+
     'home.start': 'ចាប់ផ្តើមប្រើ',
     'home.step': 'ជំហាន',
     'home.s1': 'បង្កើតគណនី ឬចូលប្រើ ដើម្បីទទួលបាន API key។',
