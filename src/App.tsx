@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ENDPOINTS } from './endpoints';
 import Home from './pages/Home';
 import Login from './pages/auth/Login';
@@ -10,7 +11,6 @@ import MainLayout from './layouts/MainLayout';
 import AppRoutes from './routes/AppRoutes';
 import { Button } from './components/ui/primitives';
 import Loading from './components/ui/Loading';
-import { withBase, stripBase } from './lib/base';
 
 const AUTH_PAGES = ['/sign-in', '/sign-up'];
 const norm = (p: string) => p.replace(/\/+$/, '') || '/';   // '' becomes '/'
@@ -21,38 +21,31 @@ export default function App() {
     const { copied, copy } = useCopy();
     const [style, setStyle] = useStyle();
 
-    // path without the deploy base: '/react-js/sign-in' -> '/sign-in'
-    const [path, setPath] = useState(stripBase(location.pathname));
-
-    // keep `path` in sync with back/forward and with go() below
-    useEffect(() => {
-        const sync = () => setPath(stripBase(location.pathname));
-        window.addEventListener('popstate', sync);
-        return () => window.removeEventListener('popstate', sync);
-    }, []);
+    // pathname is already without the basename: '/react-tsx/sign-in' -> '/sign-in'
+    const { pathname, search } = useLocation();
+    const navigate = useNavigate();
 
     useEffect(() => {
         if (auth.checking) return;
         const pages = ['/dashboard', '/users', ...ENDPOINTS.map((e) => '/' + e.id)];
-        const go = (url: string) => {
-            window.history.replaceState(null, '', withBase(url));   // '/sign-in' -> '/react-js/sign-in'
-            window.dispatchEvent(new PopStateEvent('popstate'));   // updates useRoute and `path`
-        };
-        const here = norm(stripBase(location.pathname));
+        const here = norm(pathname);
         const isAuthPage = AUTH_PAGES.includes(here);
 
         if (!auth.user && here !== '/' && !isAuthPage) {
-            go('/sign-in' + (pages.includes(here) ? '?next=' + encodeURIComponent(here) : ''));
+            navigate(
+                '/sign-in' + (pages.includes(here) ? '?next=' + encodeURIComponent(here) : ''),
+                { replace: true }
+            );
         } else if (auth.user && (isAuthPage || here === '/')) {
-            const next = new URLSearchParams(location.search).get('next') ?? '';
-            go(pages.includes(next) ? next : '/dashboard');
+            const next = new URLSearchParams(search).get('next') ?? '';
+            navigate(pages.includes(next) ? next : '/dashboard', { replace: true });
         }
-    }, [auth.user, auth.checking]);
+    }, [auth.user, auth.checking, pathname, search, navigate]);
 
     // if (auth.checking) return <Loading fullscreen label="Checking your session…" />;
 
     if (!auth.user) {
-        const here = norm(path);
+        const here = norm(pathname);
         if (here === '/sign-up') return <Register onRegister={auth.register} />;
         if (here === '/sign-in') return <Login onLogin={auth.login} />;
         return <Home />;

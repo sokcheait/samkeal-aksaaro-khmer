@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useT } from '../../hooks/i18n';
 import AuthLayout from '../../layouts/AuthLayout';
 import AuthCard from '../../layouts/AuthCard';
+import { Link } from 'react-router-dom';
 
 interface Created {
     apiKey: string | null;
@@ -137,7 +138,7 @@ export default function Register({ onRegister }: Props) {
 
                             <p className="text-center text-sm text-muted">
                                 {t('register.haveAccount')}{' '}
-                                <a href="/signin" className="font-medium text-accent hover:underline">{t('register.signIn')}</a>
+                                <Link to="/signin" className="font-medium text-accent hover:underline">{t('register.signIn')}</Link>
                             </p>
                         </form>
                     )}

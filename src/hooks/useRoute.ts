@@ -1,28 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ENDPOINTS } from '../endpoints';
 import type { RouteId } from '../types';
-import { stripBase, withBase } from '../lib/base';
 
 const VALID = new Set<string>(['dashboard', ...ENDPOINTS.map((e) => e.id)]);
 
-function parse(): RouteId {
-  const p = stripBase(location.pathname).replace(/^\/+|\/+$/g, '');
-  return (VALID.has(p) ? p : 'dashboard') as RouteId;
-}
-
-/** Go to a page without reloading. */
-export function navigate(id: RouteId) {
-  if (parse() === id) return;
-  window.history.pushState(null, '', withBase('/' + id));
-  window.dispatchEvent(new PopStateEvent('popstate'));
-}
-
+/** Current page id, derived from the router location. */
 export function useRoute(): RouteId {
-  const [route, setRoute] = useState<RouteId>(parse);
-  useEffect(() => {
-    const onChange = () => setRoute(parse());
-    window.addEventListener('popstate', onChange);
-    return () => window.removeEventListener('popstate', onChange);
-  }, []);
-  return route;
+    const p = useLocation().pathname.replace(/^\/+|\/+$/g, '');
+    return (VALID.has(p) ? p : 'dashboard') as RouteId;
+}
+
+/** Replacement for the old `navigate(id)`: const go = useGo(); go('users'); */
+export function useGo() {
+    const navigate = useNavigate();
+    const route = useRoute();
+    return useCallback(
+        (id: RouteId) => {
+            if (route !== id) navigate('/' + id);
+        },
+        [navigate, route]
+    );
 }

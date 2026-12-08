@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useT } from '../../hooks/i18n';
 import AuthLayout from '../../layouts/AuthLayout';
 import AuthCard from '../../layouts/AuthCard';
+import { Link } from 'react-router-dom';
 
 interface Props {
     onLogin: (email: string, password: string, remember: boolean) => Promise<void>;
@@ -88,10 +89,10 @@ export default function Login({ onLogin }: Props) {
                         <div className="flex items-center gap-3 text-xs text-muted" aria-hidden="true">
                             <span className="h-px flex-1 bg-line" />{t('login.noAccount')}<span className="h-px flex-1 bg-line" />
                         </div>
-                        <a href="sign-up"
+                        <Link to="/sign-up"
                            className="block w-full rounded-xl border border-line px-4 py-2.5 text-center text-sm font-semibold transition hover:border-accent hover:text-accent">
                             {t('login.register')}
-                        </a>
+                        </Link>
                     </form>
                 </AuthCard>
             </main>
