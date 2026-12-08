@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
     const target = env.VITE_API_URL || 'http://localhost:8001';
 
     return {
-        publicDir: '../public',
+        publicDir: 'public',
 
         plugins: [
             react(),
@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => {
         ],
 
         // Production URL prefix
-        base: '/react-tsx/',
+        base: '/react-tsx',
 
         server: {
             host: '0.0.0.0',
