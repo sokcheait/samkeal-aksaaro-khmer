@@ -14,7 +14,6 @@ const API_PATHS = [
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, '.', '');
     const target = env.VITE_API_URL || 'http://localhost:8001';
-    const isDocker = env.VITE_APP_ENV === 'docker';
 
     return {
         publicDir: '../public',
@@ -25,7 +24,7 @@ export default defineConfig(({ mode }) => {
         ],
 
         // Production URL prefix
-        base: isDocker ? '/react-tsx/' : '/',
+        base: '/react-tsx/',
 
         server: {
             host: '0.0.0.0',

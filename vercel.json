@@ -6,9 +6,8 @@
             "source": "/api/:path*",
             "destination": "https://khmer-ocr-api.vercel.app/api/:path*"
         },
-        {
-            "source": "/((?!api/|assets/|.*\\..*).*)",
-            "destination": "/index.html"
-        }
+        { "source": "/react-tsx/assets/:path*", "destination": "/assets/:path*" },
+        { "source": "/react-tsx/:file([^/]+\\.[^/]+)", "destination": "/:file" },
+        { "source": "/((?!assets/).*)", "destination": "/index.html" }
     ]
 }
